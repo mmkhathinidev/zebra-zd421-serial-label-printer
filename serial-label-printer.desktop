@@ -6,4 +6,4 @@ Exec=/home/mmkhathinidev/Desktop/serial_label_printer/print-labels-gui
 Path=/home/mmkhathinidev/Desktop/serial_label_printer
 Terminal=false
 Icon=printer
-Categories=Utility;Office;
+Categories=Utility;
