@@ -21,7 +21,7 @@ class LabelApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.root.title("Serial Label Printer")
-        self.root.geometry("1180x760")
+        self.root.geometry("1180x880")
         self.root.minsize(980, 640)
 
         self.cfg = sl.load_config()
@@ -34,10 +34,11 @@ class LabelApp:
         self.image_origin = (0, 0)
         self.preview_photo: tk.PhotoImage | None = None
         self._preview_job: str | None = None
+        self._resize_job: str | None = None
 
         self._build_variables(state)
         self._build_ui()
-        self.refresh_preview()
+        self.root.after(150, self.refresh_preview)
 
     # ------------------------------------------------------------------ UI
     def _build_variables(self, state: dict[str, object]) -> None:
@@ -143,6 +144,7 @@ class LabelApp:
         self.canvas.bind("<ButtonPress-1>", self.on_press)
         self.canvas.bind("<B1-Motion>", self.on_drag)
         self.canvas.bind("<ButtonRelease-1>", self.on_release)
+        self.canvas.bind("<Configure>", self._on_resize)
 
         ttk.Label(preview_frame, textvariable=self.hint_var, foreground="#555").pack(anchor="w", pady=(6, 0))
         ttk.Label(self.root, textvariable=self.status_var, anchor="w").pack(fill="x", padx=12, pady=(0, 6))
@@ -191,6 +193,11 @@ class LabelApp:
         return [sl.format_number(n, cfg) for n in range(start, start + count)]
 
     # ------------------------------------------------------------ preview
+    def _on_resize(self, event: tk.Event) -> None:
+        if self._resize_job is not None:
+            self.root.after_cancel(self._resize_job)
+        self._resize_job = self.root.after(150, self.refresh_preview)
+
     def refresh_preview(self) -> None:
         try:
             cfg = self.collect_config()
@@ -223,12 +230,21 @@ class LabelApp:
         self.display_scale = display.width / cfg.width_dots
         self.canvas.create_image(ox, oy, anchor="nw", image=self.preview_photo)
 
-        # Dashed cut guides: one vertical line per column, one horizontal per copy.
-        for index in range(1, cfg.columns):
-            x = ox + display.width * index / cfg.columns
-            self.canvas.create_line(x, oy, x, oy + display.height, fill="#d0b84a", dash=(4, 3))
-        for index in range(1, cfg.copies):
-            y = oy + display.height * index / cfg.copies
+        # Sticker outlines, then the copy separator.
+        cell_w = display.width / cfg.columns
+        copy_h = display.height / cfg.copies
+        for copy_index in range(cfg.copies):
+            for col in range(cfg.columns):
+                self.canvas.create_rectangle(
+                    ox + col * cell_w + 2,
+                    oy + copy_index * copy_h + 2,
+                    ox + (col + 1) * cell_w - 2,
+                    oy + (copy_index + 1) * copy_h - 2,
+                    outline="#c9c9c9",
+                    dash=(2, 3),
+                )
+        if cfg.copies > 1:
+            y = oy + copy_h
             self.canvas.create_line(ox, y, ox + display.width, y, fill="#d0b84a", dash=(4, 3))
 
         self.status_var.set(

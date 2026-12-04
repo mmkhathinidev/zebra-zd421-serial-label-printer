@@ -30,6 +30,8 @@ From the repository root:
 ./print-labels-gui
 ```
 
+![Desktop interface](artifacts/gui.png)
+
 The GUI shows a live sticker preview. Drag a number left/right to move its
 column, or up/down to move all rows. Fine-tune with the millimetre spin boxes,
 change copies/side text/rotation, then hit **Print** or **Test row**. Changes
