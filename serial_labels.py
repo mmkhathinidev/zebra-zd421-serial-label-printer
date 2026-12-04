@@ -68,7 +68,7 @@ class LabelConfig:
     side_text: str = "HPV"
     side_gap_mm: float = 1.5
     print_method: str = "transfer"
-    print_mode: str = "graphic"
+    print_mode: str = "text"
     speed_ips: int | None = 4
     darkness: int | None = 15
     state_file: Path = DEFAULT_STATE

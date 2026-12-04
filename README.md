@@ -104,7 +104,7 @@ text_rotation = 90         # 0, 90 or 270
 copies = 2                 # two identical labels per number
 media = "gap"              # "gap", "continuous" or "mark"
 print_method = "transfer"  # "transfer", "direct" or "printer"
-print_mode = "graphic"     # "graphic" (WYSIWYG) or "text" (legacy ZPL)
+print_mode = "text"        # "text" (ZPL) or "graphic" (experimental raster)
 speed_ips = 4              # or "printer"
 darkness = 15              # or "printer"
 ```
