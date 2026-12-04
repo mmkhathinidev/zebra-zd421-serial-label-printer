@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+state.json
+label_preview.png
+gui-preview.png
+gui-preview-display.png
+my-page.png
+my-row.png

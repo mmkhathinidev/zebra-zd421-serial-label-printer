@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Serial Label Printer
+Comment=Print sequential HSP labels on the Zebra ZD421
+Exec=/home/mmkhathinidev/Desktop/serial_label_printer/print-labels-gui
+Path=/home/mmkhathinidev/Desktop/serial_label_printer
+Terminal=false
+Icon=printer
+Categories=Utility;Office;

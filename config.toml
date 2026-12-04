@@ -1,0 +1,58 @@
+# Serial label printer configuration.
+# All distances are millimetres; ZPL values are converted to dots automatically.
+# Defaults below match the Zebra ZD421 setup used at work.
+
+# CUPS queue name (see: lpstat -p -d)
+queue = "ZTC-ZD421-203dpi-ZPL"
+
+# One ZPL label = one physical row of stickers.
+# The roll is 104 mm wide; each row is 25.4 mm tall (3 rows per 76.2 mm).
+width_mm = 104.0
+height_mm = 25.4
+dpi = 203
+
+# 3 stickers across, one row per ZPL label.
+columns = 3
+rows = 1
+
+# Number format: prefix + zero-padded sequence.
+prefix = ""
+digits = 5
+
+# Page copies and media tracking: "gap", "continuous" or "mark".
+# "gap" = web sensing for labels with gaps between them.
+copies = 2
+media = "gap"
+
+# Label orientation. "normal" matches the existing TrackCare labels; the
+# Windows driver's "Inverted 180" was compensating for its own page setup.
+# Thermal-transfer ribbon, 4 inches/second (101.6 mm/s), darkness 15.
+# Use "printer" for speed_ips/darkness to leave the printer's own setting alone.
+orientation = "normal"
+
+# Rotate each number so it runs along the label's 25.4 mm height.
+# 0 = horizontal, 90 = clockwise, 270 = counter-clockwise.
+text_rotation = 90
+
+# Static text printed to the right of each rotated number.
+side_text = "HPV"
+side_gap_mm = 1.5
+
+# Per-column horizontal correction in mm. Pull the leftmost column left so
+# all three stickers have the same left margin.
+column_offsets_mm = [-2.5, 0.0, 0.0]
+offset_x_mm = -7.5
+offset_y_mm = 14.0
+print_method = "transfer"
+speed_ips = 4
+darkness = 15
+
+# Zebra font id ("0" is the built-in scalable font).
+font = "0"
+
+# Optional Code 128 barcode below the number.
+barcode = false
+barcode_height = 70
+
+# Sequence state, relative to this file.
+state_file = "state.json"
