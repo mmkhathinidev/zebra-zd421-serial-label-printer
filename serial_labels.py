@@ -49,7 +49,7 @@ class LabelError(RuntimeError):
 class LabelConfig:
     queue: str = "ZTC-ZD421-203dpi-ZPL"
     width_mm: float = 104.0
-    height_mm: float = 25.4
+    height_mm: float = 38.1
     dpi: int = 203
     prefix: str = ""
     digits: int = 5
@@ -62,9 +62,9 @@ class LabelConfig:
     media: str = "gap"
     orientation: str = "normal"
     text_rotation: int = 90
-    column_offsets_mm: tuple[float, ...] = (-2.5, 0.0, 0.0)
-    offset_x_mm: float = -7.5
-    offset_y_mm: float = 14.0
+    column_offsets_mm: tuple[float, ...] = (0.0, 0.0, 0.0)
+    offset_x_mm: float = 0.0
+    offset_y_mm: float = 0.0
     side_text: str = "HPV"
     side_gap_mm: float = 1.5
     print_method: str = "transfer"

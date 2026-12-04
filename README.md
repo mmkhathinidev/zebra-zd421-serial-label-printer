@@ -6,7 +6,7 @@ CUPS, so it does not depend on the printer's installed PPD/driver.
 
 - Configurable **prefix** (for example `HPV-`) and **5-digit zero padding** by default.
 - Remembers the next number between runs (`state.json`).
-- Prints rows of three sequential labels. For a full 76.2 mm page, print 9 labels (3 rows).
+- Prints rows of three sequential values, two copies of each. A full 76.2 mm page is two 38.1 mm rows.
 - PNG preview before printing, so you can check the fit without wasting labels.
   The preview approximates the Zebra's built-in font; it is calibrated to the
   printed width and height but is not a pixel-exact proof.
@@ -19,7 +19,7 @@ From the repository root:
 ```bash
 ./print-labels status          # printer, grid + next number
 ./print-labels print           # one row: 00001–00003
-./print-labels print --count 9  # 3 rows
+./print-labels print --count 6  # two pages
 ./print-labels preview --count 3
 ```
 
@@ -53,7 +53,7 @@ How many labels [3]: 3
 |---|---|
 | `./print-labels print` | Print one row: next 3 numbers |
 | `./print-labels print --count 1` | Print only one label (2 cells blank) |
-| `./print-labels print --count 9` | Print three rows (9 labels) |
+| `./print-labels print --count 6` | Print two pages (12 labels) |
 | `./print-labels print --prefix HPV-` | Prefix this run only (set it in `config.toml` to keep it) |
 | `./print-labels print --start 500 --count 3` | Print 500–502 and set the next number to 503 |
 | `./print-labels print --start 42 --no-advance` | Reprint 42 without changing the sequence |
@@ -74,14 +74,14 @@ How many labels [3]: 3
 ## Printer settings
 
 The defaults match the work-printer configuration and the 3-across roll:
-one **104 × 25.4 mm row** containing **3 labels**, upright, web/gap sensing,
+one **104 × 38.1 mm row** containing **3 values × 2 copies**, upright, web/gap sensing,
 thermal transfer, 4 ips and darkness 15. Each sticker is about
-**34.7 × 25.4 mm**. Numbers are rotated 90° so each is one vertical line.
-Three rows make the physical 76.2 mm page (3 × 25.4 mm).
+**34.7 × 38.1 mm**. Numbers are rotated 90° so each is one vertical line.
+Two rows make the physical 76.2 mm page (2 × 38.1 mm).
 
 | Setting | Value | ZPL sent |
 |---|---|---|
-| Row size | 104 × 25.4 mm | `^PW831` / `^LL203` |
+| Row size | 104 × 38.1 mm | `^PW831` / `^LL305` |
 | Grid | 3 across, 1 row per ZPL label | three field blocks per row |
 | Orientation | Normal (upright) | `^PON` |
 | Number rotation | 90° vertical | `^A0R` |
@@ -94,7 +94,7 @@ These live in `config.toml`:
 
 ```toml
 width_mm = 104.0
-height_mm = 25.4           # one row, not the full 76.2 mm page
+height_mm = 38.1           # one row, not the full 76.2 mm page
 columns = 3                # labels across
 rows = 1                   # one row per ZPL label
 orientation = "normal"     # "normal" or "inverted"
@@ -113,11 +113,11 @@ down for how you apply them, set `orientation = "inverted"`.
 The ZD421 is 203 dpi (8 dots/mm), so each row is 831 × 203 dots and each sticker
 is roughly 277 × 203 dots. Numbers fill left-to-right, one row at a time. This
 per-row label length is what keeps the gap sensor aligned; a 76.2 mm `^LL`
-would span three stickers and cause text to duplicate.
+would span two stickers and cause text to duplicate.
 
 To print fewer/more across, adjust `columns`. If you prefer horizontal numbers,
 set `text_rotation = 0`. Partial rows leave the remaining cells blank. The
-preview shows the first row; use `--count 9` to print three rows.
+preview shows the first row plus its copies; use `--count 6` for two pages.
 
 ### Check the physical alignment
 
@@ -127,7 +127,7 @@ preview shows the first row; use `--count 9` to print three rows.
 ```
 
 The preview is shown as it will print. Check the test page for clipping, drift,
-or two numbers sharing a sticker; keep `height_mm = 25.4` and `rows = 1` so
+or two numbers sharing a sticker; keep `height_mm = 38.1` and `rows = 1` so
 each ZPL label is exactly one physical row.
 
 ## Number format
@@ -174,7 +174,7 @@ barcode. The PNG preview draws a placeholder pattern, not a scannable barcode.
 | Number clipped at the edges | Reduce `width_mm` slightly or use a shorter prefix |
 | Numbers cross label boundaries | Correct `columns` / `rows` for the physical roll, then re-run `test` |
 | Numbers print upside down | Set `orientation = "inverted"` (the Windows driver's setting is not the same as raw ZPL) |
-| Two numbers on one sticker | Keep `height_mm = 25.4` and `rows = 1`; a 76.2 mm label spans three stickers |
+| Two numbers on one sticker | Keep `height_mm = 38.1` and `rows = 1`; a 76.2 mm label spans two stickers |
 | Number runs across a sticker edge | Set `text_rotation = 90` to run along the 38.1 mm height |
 | Job says pending | Check `lpstat -o`; power/paper/USB issue |
 | Preview won't render | `python3 -m pip install pillow` (only needed for previews) |

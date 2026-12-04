@@ -59,16 +59,16 @@ class ZplTests(unittest.TestCase):
         zpl = sl.build_zpl([f"{i:05d}" for i in range(1, 8)], c)
         self.assertEqual(zpl.count("^XA"), 3)
         self.assertEqual(zpl.count("^FD"), 14)
-        self.assertIn("^LL203", zpl)
-        self.assertIn("^FO28,121^A0R", zpl)
-        self.assertIn("^FO325,121^A0R", zpl)
-        self.assertIn("^FO602,121^A0R", zpl)
+        self.assertIn("^LL305", zpl)
+        self.assertIn("^FO91,10^A0R", zpl)
+        self.assertIn("^FO368,10^A0R", zpl)
+        self.assertIn("^FO645,10^A0R", zpl)
 
     def test_inverted_row_pre_rotates_order(self):
         c = cfg(columns=3, rows=1, orientation="inverted", text_rotation=90)
         zpl = sl.build_zpl(["00001", "00002"], c)
         # 00001 goes bottom-right before ^POI so it lands top-left after rotation.
-        self.assertIn("^FO602,121^A0R", zpl)
+        self.assertIn("^FO645,10^A0R", zpl)
         self.assertIn("^FD00001^FS", zpl.split("^FD00002")[0])
 
     def test_horizontal_text_when_rotation_zero(self):
@@ -138,7 +138,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(c.digits, 5)
         self.assertEqual(c.queue, "ZTC-ZD421-203dpi-ZPL")
         self.assertEqual(c.width_mm, 104.0)
-        self.assertEqual(c.height_mm, 25.4)
+        self.assertEqual(c.height_mm, 38.1)
         self.assertEqual(c.orientation, "normal")
         self.assertEqual(c.media, "gap")
         self.assertEqual(c.columns, 3)

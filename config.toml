@@ -8,7 +8,7 @@ queue = "ZTC-ZD421-203dpi-ZPL"
 # One ZPL label = one physical row of stickers.
 # The roll is 104 mm wide; each row is 25.4 mm tall (3 rows per 76.2 mm).
 width_mm = 104.0
-height_mm = 25.4
+height_mm = 38.1
 dpi = 203
 
 # 3 stickers across, one row per ZPL label.
@@ -40,9 +40,9 @@ side_gap_mm = 1.5
 
 # Per-column horizontal correction in mm. Pull the leftmost column left so
 # all three stickers have the same left margin.
-column_offsets_mm = [-2.5, 0.0, 0.0]
-offset_x_mm = -7.5
-offset_y_mm = 14.0
+column_offsets_mm = [0.0, 0.0, 0.0]
+offset_x_mm = 0.0
+offset_y_mm = 0.0
 print_method = "transfer"
 speed_ips = 4
 darkness = 15
