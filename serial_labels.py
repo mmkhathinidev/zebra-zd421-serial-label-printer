@@ -68,6 +68,7 @@ class LabelConfig:
     side_text: str = "HPV"
     side_gap_mm: float = 1.5
     print_method: str = "transfer"
+    print_mode: str = "graphic"
     speed_ips: int | None = 4
     darkness: int | None = 15
     state_file: Path = DEFAULT_STATE
@@ -158,6 +159,8 @@ def load_config(path: Path | None = None) -> LabelConfig:
         )
     if "print_method" in data:
         cfg = replace(cfg, print_method=str(data["print_method"]).lower())
+    if "print_mode" in data:
+        cfg = replace(cfg, print_mode=str(data["print_mode"]).lower())
     for name in ("speed_ips", "darkness"):
         if name in data:
             raw = data[name]
@@ -199,6 +202,7 @@ def save_config(cfg: LabelConfig, path: Path | None = None) -> Path:
         f"orientation = {q(cfg.orientation)}",
         f"text_rotation = {cfg.text_rotation}",
         f"print_method = {q(cfg.print_method)}",
+        f"print_mode = {q(cfg.print_mode)}",
         f"speed_ips = {cfg.speed_ips if cfg.speed_ips is not None else q('printer')}",
         f"darkness = {cfg.darkness if cfg.darkness is not None else q('printer')}",
         "",
@@ -246,6 +250,8 @@ def validate_config(cfg: LabelConfig) -> None:
         raise LabelError("side_text must be 12 characters or fewer")
     if cfg.print_method not in ("transfer", "direct", "printer"):
         raise LabelError("print_method must be 'transfer', 'direct' or 'printer'")
+    if cfg.print_mode not in ("graphic", "text"):
+        raise LabelError("print_mode must be 'graphic' or 'text'")
     if cfg.speed_ips is not None and not (1 <= cfg.speed_ips <= 14):
         raise LabelError("speed_ips must be between 1 and 14, or 'printer'")
     if cfg.darkness is not None and not (0 <= cfg.darkness <= 30):
@@ -400,6 +406,26 @@ def build_zpl(numbers: Iterable[str], cfg: LabelConfig, copies: int | None = Non
     texts = list(numbers)
     pages = [texts[i : i + capacity] for i in range(0, len(texts), capacity)]
     labels: list[str] = []
+
+    if cfg.print_mode == "graphic":
+        graphic_settings = "".join(
+            line + "\n"
+            for line in (method, "^PON", f"^PR{cfg.speed_ips}" if cfg.speed_ips else "")
+            if line
+        )
+        for page in pages:
+            labels.append(
+                "^XA\n"
+                f"^PW{width}\n"
+                f"^LL{height}\n"
+                f"{media}\n"
+                f"{graphic_settings}"
+                "^LH0,0\n"
+                f"{_graphic_page(page, cfg)}\n"
+                f"^PQ{copies},0,1,N\n"
+                "^XZ\n"
+            )
+        return header + "".join(labels)
 
     for page in pages:
         fields: list[str] = []
@@ -675,6 +701,55 @@ def render_preview(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     image.save(out_path, dpi=(cfg.dpi, cfg.dpi))
     return out_path
+
+
+def render_page_image(numbers: str | Iterable[str], cfg: LabelConfig, scale: int = 1):
+    """Render one ZPL label row to a PIL image at printer resolution."""
+    fd, tmp_name = tempfile.mkstemp(prefix="label-render-", suffix=".png")
+    os.close(fd)
+    path = Path(tmp_name)
+    try:
+        render_preview(numbers, cfg, path, scale=scale, repeat=1)
+        from PIL import Image
+
+        return Image.open(path).copy()
+    finally:
+        if path.exists():
+            path.unlink()
+
+
+def _graphic_zpl(image, x: int = 0, y: int = 0) -> str:
+    """Return a ^GFA field for a 1-bit label image (ZPL black = 1)."""
+    width, height = image.size
+    bytes_per_row = (width + 7) // 8
+    pixels = image.convert("L").load()
+    data = bytearray()
+    for y in range(height):
+        for byte_index in range(bytes_per_row):
+            value = 0
+            for bit in range(8):
+                x = byte_index * 8 + bit
+                if x < width and pixels[x, y] < 160:
+                    value |= 1 << (7 - bit)
+            data.append(value)
+    return (
+        f"^FO{x},{y}^GFA,{len(data)},{bytes_per_row},{height},"
+        f"{data.hex().upper()}^FS"
+    )
+
+
+def _graphic_page(numbers: list[str], cfg: LabelConfig) -> str:
+    image = render_page_image(numbers, cfg, scale=1)
+    cell_w = cfg.width_dots // cfg.columns
+    cell_h = cfg.height_dots // cfg.rows
+    fields = []
+    for index in range(len(numbers)):
+        row, col = divmod(index, cfg.columns)
+        cell = image.crop(
+            (col * cell_w, row * cell_h, (col + 1) * cell_w, (row + 1) * cell_h)
+        )
+        fields.append(_graphic_zpl(cell, col * cell_w, row * cell_h))
+    return "".join(fields)
 
 
 # --- CLI --------------------------------------------------------------------

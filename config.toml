@@ -44,6 +44,7 @@ column_offsets_mm = [0.0, 0.0, 0.0]
 offset_x_mm = 0.0
 offset_y_mm = 0.0
 print_method = "transfer"
+print_mode = "graphic"
 speed_ips = 4
 darkness = 15
 

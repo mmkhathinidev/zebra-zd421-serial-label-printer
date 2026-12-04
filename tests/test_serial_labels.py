@@ -13,7 +13,9 @@ import serial_labels as sl
 
 
 def cfg(**kwargs):
-    base = sl.LabelConfig(state_file=Path(tempfile.mkdtemp()) / "state.json")
+    base = sl.LabelConfig(
+        state_file=Path(tempfile.mkdtemp()) / "state.json", print_mode="text"
+    )
     return replace(base, **kwargs)
 
 
@@ -102,6 +104,12 @@ class ZplTests(unittest.TestCase):
     def test_special_characters_escaped(self):
         zpl = sl.build_zpl(["A^B~C"], cfg())
         self.assertIn("^FDA^^B~~C^FS", zpl)
+
+    def test_graphic_mode_emits_gfa(self):
+        c = cfg(print_mode="graphic", columns=3, rows=1)
+        zpl = sl.build_zpl(["00001", "00002"], c)
+        self.assertIn("^GFA,", zpl)
+        self.assertNotIn("^FD00001", zpl)
 
     def test_barcode_mode(self):
         zpl = sl.build_zpl(["00001"], cfg(barcode=True, columns=1, rows=1))
